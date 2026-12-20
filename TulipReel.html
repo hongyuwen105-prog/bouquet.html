@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tulip Like Reel 🌹</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0000;overflow:hidden;font-family:Arial}
+canvas{position:fixed;inset:0;display:block}
+#hint{position:fixed;top:12px;width:100%;text-align:center;color:#fff;font-size:15px;font-weight:bold;z-index:10;text-shadow:0 0 15px #ff2e88}
+#status{position:fixed;bottom:16px;width:100%;text-align:center;color:#ffe93d;font-size:16px;font-weight:bold;z-index:10;text-shadow:0 0 10px #000}
+#btn{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:#ff2e88;color:#fff;border:none;padding:12px 28px;border-radius:25px;font-size:16px;font-weight:bold;z-index:10;box-shadow:0 0 25px #ff2e88}
+</style>
+</head>
+<body>
+<div id="hint">🌹 Tulip Like Reel - Tap BLOOM!</div>
+<div id="status">🌱 BUD</div>
+<canvas id="c"></canvas>
+<button id="btn" onclick="forceBloom()">🌹 BLOOM NOW!</button>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,parts=[],bokeh=[],t=0,open=0,timer=0;
+let status=document.getElementById('status');
+let WORDS=['I love you','Te amo','Je t\'aime','Ti amo','Ich liebe dich','Kocham Cie','Mahal kita','Saranghae','Aishiteru','love','amor','amour','💖','🌹','✨','love','I love you'];
+function resize(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  bokeh=[];
+  for(let i=0;i<30;i++)bokeh.push({x:Math.random()*W,y:Math.random()*H,r:8+Math.random()*30,color:['#ff2e88','#ff6b6b','#ffe93d','#ff9e00'][Math.floor(Math.random()*4)],a:0.05+Math.random()*0.08,ph:Math.random()*6.28});
+  build();
+}
+addEventListener('resize',resize);
+function build(){
+  let off=document.createElement('canvas');off.width=W;off.height=H;let o=off.getContext('2d');
+  let cx=W/2, cy=H*0.48, S=Math.min(W,H)/340;
+  o.fillStyle='#00e676';o.fillRect(cx-5*S,cy+30*S,10*S,190*S);
+  o.beginPath();o.ellipse(cx-45*S,cy+120*S,48*S,15*S,-0.5,0,7);o.fill();
+  o.beginPath();o.ellipse(cx+45*S,cy+145*S,48*S,15*S,0.5,0,7);o.fill();
+  let petalDefs=[{dx:-55,dy:-10,w:32,h:85},{dx:-25,dy:-25,w:30,h:100},{dx:0,dy:-30,w:34,h:110},{dx:25,dy:-25,w:30,h:100},{dx:55,dy:-10,w:32,h:85}];
+  petalDefs.forEach(pd=>{o.fillStyle='#ff2e88';o.beginPath();o.ellipse(cx+pd.dx*S,cy+pd.dy*S,pd.w*S,pd.h*S,0,0,7);o.fill();});
+  let data=o.getImageData(0,0,W,H).data;
+  let all=[];
+  for(let y=0;y<H;y+=5){for(let x=0;x<W;x+=5){let idx=(y*W+x)*4;if(data[idx+3]>50){let isStem=y>cy+30*S;let petal=-1;if(!isStem){let best=1e9;petalDefs.forEach((pd,pi)=>{let px=cx+pd.dx*S,py=cy+pd.dy*S;let d=(x-px)*(x-px)+(y-py)*(y-py);if(d<best){best=d;petal=pi;}});}all.push({x,y,petal,isStem});}}}
+  if(all.length>1300) all=all.filter((_,i)=>i%2===0);
+  parts=[];
+  for(let p of all)parts.push({ox:p.x,oy:p.y,petal:p.petal,isStem:p.isStem,x:Math.random()*W,y:Math.random()*H,word:WORDS[Math.floor(Math.random()*WORDS.length)],sp:0.07+Math.random()*0.06,ph:Math.random()*6.28});
+}
+resize();
+function forceBloom(){timer=80;}
+function draw(){
+  t++;timer++;
+  if(timer<60){open=Math.max(0,open-0.02);status.textContent='🌱 BUD - Closed';}
+  else if(timer<220){open=Math.min(1,open+0.015);status.textContent='🌹 BLOOMING... Petals OPENING!';}
+  else if(timer<380){open=1;status.textContent='🌹 FULLY BLOOMED! Glowing! 💖';}
+  else if(timer<520){open=Math.max(0,open-0.015);status.textContent='🥀 CLOSING...';}
+  else timer=0;
+  // DARK RED-BLACK BACKGROUND LIKE REEL
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a0000');g.addColorStop(0.5,'#0d0000');g.addColorStop(1,'#000');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // BOKEH - soft glowing circles like reel
+  for(let b of bokeh){let a=b.a+Math.sin(t*0.02+b.ph)*0.03;ctx.globalAlpha=a;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.globalAlpha=1;}
+  // floor reflection line
+  ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(0,H*0.82,W,H*0.18);
+  let cx=W/2, cy=H*0.48;
+  let petalMove=[-90,-45,0,45,90];
+  let petalLift=[12,0,-8,0,12];
+  ctx.textAlign='center';
+  // GLOW
+  ctx.shadowBlur=12;
+  for(let p of parts){
+    let tx,ty;
+    if(p.isStem){tx=p.ox;ty=p.oy;}
+    else{tx=p.ox+petalMove[p.petal]*open+Math.sin(t*0.03+p.ph)*3;ty=p.oy+petalLift[p.petal]*open+Math.cos(t*0.03+p.ph)*2;}
+    p.x+=(tx-p.x)*p.sp; p.y+=(ty-p.y)*p.sp;
+    if(p.isStem){ctx.fillStyle='#7CFFB2';ctx.shadowColor='#00e676';}
+    else{
+      // REEL COLORS: red, pink, gold, orange - glowing!
+      let cols=['#ff1744','#ff2e88','#ff5da2','#ff9e00','#ffe93d','#ff6b6b','#ff00ff'];
+      let c=cols[Math.floor((p.ph*10+t*0.05)%cols.length)];
+      ctx.fillStyle=c; ctx.shadowColor=c;
+    }
+    ctx.font='bold 11px Arial';
+    ctx.fillText(p.word,p.x,p.y);
+    // REFLECTION below - like reel mirror floor
+    ctx.globalAlpha=0.15;ctx.fillText(p.word,p.x,H*0.82+(H*0.82-p.y)*0.3);ctx.globalAlpha=1;
+  }
+  ctx.shadowBlur=0;
+  ctx.textAlign='left';
+  // falling petals - glowing
+  if(open>0.5 && Math.random()<0.3){let px=cx+(Math.random()-0.5)*120;ctx.fillStyle='#ff5da2';ctx.shadowBlur=10;ctx.shadowColor='#ff2e88';ctx.beginPath();ctx.arc(px,cy+80+Math.random()*20,3,0,7);ctx.fill();ctx.shadowBlur=0;}
+  requestAnimationFrame(draw);
+}
+draw();
+addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')forceBloom();});
+</script>
+</body>
+</html>
