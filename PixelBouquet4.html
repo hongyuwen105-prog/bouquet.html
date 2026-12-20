@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rainbow Bouquet 🌈</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:Arial}
+canvas{position:fixed;inset:0;display:block}
+#title{position:fixed;top:10px;width:100%;text-align:center;color:#fff;font-size:18px;font-weight:bold;text-shadow:0 0 15px #ff5da2;z-index:10}
+#panel{position:fixed;bottom:10px;left:0;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:5px;z-index:10}
+.btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.5);padding:8px 12px;border-radius:20px;font-size:13px;font-weight:bold;backdrop-filter:blur(5px)}
+.btn.on{background:#ff2e88;border-color:#ff2e88}
+#info{position:fixed;top:40px;width:100%;text-align:center;color:#ffe93d;font-size:12px;z-index:10}
+</style>
+</head>
+<body>
+<div id="title">🌈 RAINBOW BOUQUET 💐</div>
+<div id="info">✨ Tap a button below to turn a feature ON / OFF</div>
+<canvas id="c"></canvas>
+<div id="panel">
+<button class="btn on" id="bRain" onclick="toggle('rain')">🌈 Rainbow: ON</button>
+<button class="btn on" id="bSway" onclick="toggle('sway')">💃 Sway: ON</button>
+<button class="btn on" id="bPulse" onclick="toggle('pulse')">💓 Pulse: ON</button>
+<button class="btn on" id="bHeart" onclick="toggle('heart')">💖 Hearts: ON</button>
+<button class="btn on" id="bFly" onclick="toggle('fly')">🦋 Butterfly: ON</button>
+<button class="btn" onclick="explode=1.5">💥 EXPLODE!</button>
+</div>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,parts=[],t=0,explode=0;
+let F={rain:true,sway:true,pulse:true,heart:true,fly:true};
+function toggle(k){F[k]=!F[k];let el=document.getElementById('b'+k.charAt(0).toUpperCase()+k.slice(1));let names={rain:'🌈 Rainbow',sway:'💃 Sway',pulse:'💓 Pulse',heart:'💖 Hearts',fly:'🦋 Butterfly'};el.textContent=names[k]+': '+(F[k]?'ON':'OFF');el.classList.toggle('on',F[k]);}
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;build();}
+addEventListener('resize',resize);
+function build(){
+let off=document.createElement('canvas');off.width=W;off.height=H;let o=off.getContext('2d');
+let cx=W/2,cy=H*0.44,S=Math.min(W,H)/350;
+let grad=o.createLinearGradient(cx-150*S,cy,cx+150*S,cy);grad.addColorStop(0,'#ff5da2');grad.addColorStop(.3,'#ff9e00');grad.addColorStop(.6,'#00e5ff');grad.addColorStop(1,'#b967ff');
+o.fillStyle=grad;o.beginPath();o.moveTo(cx-160*S,cy-40*S);o.lineTo(cx+160*S,cy-40*S);o.lineTo(cx+20*S,cy+190*S);o.lineTo(cx-20*S,cy+190*S);o.closePath();o.fill();
+o.fillStyle='#fff';o.fillRect(cx-30*S,cy+160*S,60*S,20*S);
+let colors=['#ff2e88','#ff9e00','#ffe93d','#00e676','#00e5ff','#b967ff'];
+let roses=[[-100,-90],[100,-90],[0,-130],[-55,-40],[65,-40],[0,-60],[-130,-20],[130,-20],[-70,-120],[70,-120]];
+roses.forEach((r,i)=>{o.fillStyle=colors[i%colors.length];o.beginPath();o.arc(cx+r[0]*S,cy+r[1]*S,58*S,0,7);o.fill();o.fillStyle='#fff';o.beginPath();o.arc(cx+r[0]*S-10*S,cy+r[1]*S-10*S,22*S,0,7);o.fill();});
+function lily(x,y,sz,c1,c2){for(let i=0;i<6;i++){let a=i*Math.PI/3;o.save();o.translate(cx+x*S,cy+y*S);o.rotate(a);o.fillStyle=i%2?c1:c2;o.beginPath();o.ellipse(sz*0.6*S,0,sz*0.7*S,sz*0.32*S,0,0,7);o.fill();o.restore();}o.fillStyle='#fff';o.beginPath();o.arc(cx+x*S,cy+y*S,7*S,0,7);o.fill();}
+lily(0,-150,55,'#ff5da2','#ffd6e8');lily(-120,-70,50,'#b967ff','#e0b0ff');lily(120,-70,50,'#00e5ff','#b3f5ff');
+let data=o.getImageData(0,0,W,H).data;let tg=[];
+for(let y=0;y<H;y+=3){for(let x=0;x<W;x+=3){let idx=(y*W+x)*4;if(data[idx+3]>50)tg.push({x,y,r:data[idx],g:data[idx+1],b:data[idx+2]});}}
+if(tg.length>4000)tg=tg.filter((_,i)=>i%2===0);parts=[];
+for(let p of tg)parts.push({ox:p.x,oy:p.y,x:Math.random()*W,y:Math.random()*H,r:p.r,g:p.g,b:p.b,s:Math.random()*2.5+1.2,sp:0.06+Math.random()*0.06,ph:Math.random()*6.28});
+}
+resize();let hearts=[];
+function draw(){
+ctx.fillStyle='rgba(0,0,10,0.35)';ctx.fillRect(0,0,W,H);t+=0.03;
+let cx=W/2,cy=H*0.44;
+let sway=F.sway?Math.sin(t)*18:0;
+let pulse=F.pulse?1+Math.sin(t*2)*0.02:1;
+for(let p of parts){
+let tx=cx+(p.ox-cx)*pulse+sway;let ty=cy+(p.oy-cy)*pulse+Math.sin(t*2+p.ph)*4;
+if(explode>0){tx+=(p.ox-cx)*explode;ty+=(p.oy-cy)*explode;}
+p.x+=(tx-p.x)*p.sp;p.y+=(ty-p.y)*p.sp;
+let hue=(t*40+p.ph*50)%360;
+ctx.fillStyle=F.rain?`hsl(${hue},90%,65%)`:`rgb(${p.r},${p.g},${p.b})`;
+ctx.fillRect(p.x,p.y,p.s,p.s);
+}
+if(F.fly){let bx=cx+Math.cos(t*1.3)*Math.min(W,H)*0.45;let by=H*0.28+Math.sin(t*2.2)*70;ctx.font='32px Arial';ctx.fillText('🦋',bx,by);}
+if(F.heart && Math.random()<0.15)hearts.push({x:Math.random()*W,y:H,vy:1+Math.random()*2,em:['💖','🌈','✨','💕','⭐'][Math.floor(Math.random()*5)]});
+for(let h of hearts){h.y-=h.vy;ctx.font='20px Arial';ctx.fillText(h.em,h.x,h.y);}
+hearts=hearts.filter(h=>h.y>0);
+if(explode>0)explode*=0.92;
+requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
