@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Drama Game 💅</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#ffe3f2;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;transition:.3s}
+.page{display:none;width:100%;max-width:400px}
+.page.active{display:block;animation:pop .4s}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.human{font-size:90px}
+.bubble{background:#fff;padding:15px 20px;border-radius:20px;border-bottom-left-radius:5px;font-size:20px;font-weight:bold;color:#333;box-shadow:0 5px 15px rgba(0,0,0,.1);margin:15px auto;text-align:left;max-width:320px}
+.bubble.me{background:#ff2e88;color:#fff;border-bottom-left-radius:20px;border-bottom-right-radius:5px;text-align:right}
+h1{font-size:28px;color:#ff2e88;margin:10px 0}
+p{font-size:17px;color:#555}
+button{background:#ff2e88;color:#fff;border:none;padding:13px 30px;border-radius:30px;font-size:18px;font-weight:bold;margin:8px;cursor:pointer}
+button:active{transform:scale(.9)}
+button.white{background:#fff;color:#ff2e88}
+button.green{background:#00c853}
+button.dark{background:#222}
+button.blue{background:#2196F3}
+.big{font-size:100px;animation:bounce 1.5s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.slime-bg{background:#0a2e00 !important}
+.slime-txt{color:#7CFC00 !important}
+.rainbow{background:linear-gradient(90deg,red,orange,yellow,green,blue,purple);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:32px;font-weight:900}
+</style>
+</head>
+<body id="body">
+
+<!-- 1 HI -->
+<div class="page active" id="p1">
+<div class="human">🧑‍🦰</div>
+<div class="bubble">Hiiii! 💖</div>
+<button onclick="go(2)">Next ➡️</button>
+</div>
+
+<!-- 2 HOW ARE U -->
+<div class="page" id="p2">
+<div class="human">🧑</div>
+<div class="bubble">How are u? 🥺</div>
+<button onclick="go(3)">Good, u? 💖</button>
+</div>
+
+<!-- 3 NOT ENOUGH ATTENTION -->
+<div class="page" id="p3">
+<div class="human">😤</div>
+<div class="bubble">U are not giving me enough attention!! 😭</div>
+<div class="bubble me">Sorry baby... 🥺</div>
+<button onclick="go(4)">Next ➡️</button>
+</div>
+
+<!-- 4 LOVE FADES -->
+<div class="page" id="p4">
+<div class="human">😔</div>
+<div class="bubble">Love fades, doesn't it...<br>You really don't love me.</div>
+<p>Is that true?</p><br>
+<button class="green" onclick="goSlime()">YES</button>
+<button class="dark" onclick="go(6)">NO</button>
+</div>
+
+<!-- 5 SLIME -->
+<div class="page" id="p5">
+<div class="big">🟢😱</div>
+<h1 class="slime-txt">SLIMED!!! 💚💦</h1>
+<p style="color:#aaffaa">U said YES?! U don't love me?!<br>TAKE THIS SLIME!</p><br>
+<button class="green" onclick="go(7)">Okay sorry, Next ➡️</button>
+</div>
+
+<!-- 6 WOW -->
+<div class="page" id="p6">
+<div class="big">😮✨</div>
+<h1>WOW... 🥹</h1>
+<p>U really do love me? For real?</p><br>
+<button onclick="go(7)">Yes, for real 💖</button>
+</div>
+
+<!-- 7 FLOWERS? -->
+<div class="page" id="p7">
+<div class="big">🌷</div>
+<h1>Do u like flowers?</h1><br>
+<button class="green" onclick="go(8)">YES 🌸</button>
+<button class="dark" onclick="go(9)">NO 🙄</button>
+</div>
+
+<!-- 8 TULIP -->
+<div class="page" id="p8">
+<div class="big">🌷</div>
+<h1>For You 🌷</h1>
+<p style="font-size:22px;font-weight:bold;color:#ff2e88">I like ur TWO LIPS 😘💋</p><br>
+<button onclick="go(10)">Next ➡️</button>
+</div>
+
+<!-- 9 SNAKE -->
+<div class="page" id="p9">
+<div class="big">🐍☠️</div>
+<h1>Oh? No flowers?</h1>
+<p>Then take this POISONOUS SNAKE! 🐍💀</p><br>
+<button onclick="go(10)">Next ➡️</button>
+</div>
+
+<!-- 10 COLD CUDDLE -->
+<div class="page" id="p10">
+<div class="human">🥶</div>
+<div class="bubble">I am cold... 🥶<br>Wanna cuddle with me?</div><br>
+<button class="green" onclick="go(11)">YES 🤗</button>
+<button class="dark" onclick="go(12)">NO</button>
+</div>
+
+<!-- 11 HUG -->
+<div class="page" id="p11">
+<div class="big">🤗🔥</div>
+<h1>WARM HUG! 🤗💖</h1>
+<p>Come here, warm now? 😘<br>*hugs tight, never lets go*</p><br>
+<button onclick="go(13)">Next ➡️</button>
+</div>
+
+<!-- 12 STINK -->
+<div class="page" id="p12">
+<div class="big">🤢💨</div>
+<h1>SUFFER!</h1>
+<p>Then suffer with STINK! 💨🤢<br>Pew pew stink bomb!</p>
+<img src="https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif" style="width:200px;border-radius:15px;margin:10px auto;display:block">
+<button onclick="go(13)">Next ➡️</button>
+</div>
+
+<!-- 13 GOODNIGHT -->
+<div class="page" id="p13">
+<div class="human">🥱</div>
+<div class="bubble">Goodnight? 💤</div>
+<p>Are u going to sleep?</p><br>
+<button class="blue" onclick="go(14)">YES 💤</button>
+<button class="dark" onclick="go(15)">NO</button>
+</div>
+
+<!-- 14 HATE ME -->
+<div class="page" id="p14">
+<div class="big">😭💔</div>
+<h1>U hate me really...</h1>
+<p>Without me sleeping? 🥺<br>U wanna sleep without me?</p><br>
+<button onclick="go(16)">Sorry, stay with me 🥺</button>
+</div>
+
+<!-- 15 DIE EARLY -->
+<div class="page" id="p15">
+<div class="big">💀😂</div>
+<h1>OHHH!</h1>
+<p>U are trying to die early to avoid me?! 💀<br>Not happening, u are stuck with me!</p><br>
+<button onclick="go(16)">Next ➡️</button>
+</div>
+
+<!-- 16 FINAL GAY -->
+<div class="page" id="p16">
+<div style="font-size:80px">🌟🌈⭐</div>
+<h1 class="rainbow">YOU ARE GAY!</h1>
+<div style="font-size:90px">😉🌈✨</div>
+<p style="font-weight:bold">With stars and rainbow!<br>And a wink 😉💖</p><br>
+<button onclick="go(1)">Play Again 🔁</button>
+</div>
+
+<script>
+function go(n){
+document.getElementById('body').className='';
+document.getElementById('body').style.background='#ffe3f2';
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById('p'+n).classList.add('active');
+window.scrollTo(0,0);
+}
+function goSlime(){document.getElementById('body').className='slime-bg';go(5);}
+</script>
+</body>
+</html>
