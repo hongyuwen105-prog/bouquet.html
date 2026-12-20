@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Anna's Game 😼</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#ffe3f2;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;transition:0.3s}
+.page{display:none;padding:20px;width:100%}
+.page.active{display:block;animation:pop .5s}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.big{font-size:110px;animation:bounce 1.5s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+h1{font-size:30px;color:#ff2e88;margin:12px 0;text-shadow:0 0 10px white}
+p{font-size:18px;color:#555}
+button{background:#ff2e88;color:#fff;border:none;padding:14px 32px;border-radius:30px;font-size:19px;font-weight:bold;margin:10px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.2)}
+button:active{transform:scale(.9)}
+button.white{background:#fff;color:#ff2e88}
+button.green{background:#00c853}
+button.red{background:#222}
+.slime-body{background:#0a2e00 !important}
+.slime{font-size:100px;animation:drip 1s infinite}
+@keyframes drip{0%,100%{transform:translateY(0)}50%{transform:translateY(15px) scaleY(1.1)}}
+.slime-text{color:#7CFC00 !important;text-shadow:0 0 20px #00ff00}
+#crack{position:fixed;inset:0;display:none;pointer-events:none;z-index:99;background:repeating-linear-gradient(45deg,transparent 0 90px,rgba(255,255,255,.6) 91px 92px),repeating-linear-gradient(-45deg,transparent 0 70px,rgba(255,255,255,.6) 71px 72px)}
+.shake{animation:shake .3s infinite}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(5px,-5px)}75%{transform:translate(-5px,5px)}}
+.gif{width:220px;border-radius:20px;margin:10px auto;display:block}
+</style>
+</head>
+<body id="body">
+<div class="page active" id="p1">
+<div class="big">😽</div>
+<h1>Hiiii loveee! 💖</h1>
+<p>I am Anna 😼<br>Wanna play a game with me?</p><br>
+<button onclick="go(2)">Click Me 😘</button>
+</div>
+<div class="page" id="p2">
+<div class="big">🥺💖</div>
+<h1>Do u love me?</h1><br>
+<button class="green" onclick="go(3)">YES 💖</button>
+<button class="red" onclick="goSlime()">NO 😒</button>
+</div>
+<div class="page" id="p3">
+<div class="big">🎉😻</div>
+<h1>YAYYYY! 💖</h1>
+<p>You passed! Next question...</p><br>
+<h1 style="font-size:24px">Do u wanna do VC with me? 📞</h1><br>
+<button class="green" onclick="goBouquet()">YES 😘</button>
+<button class="red" onclick="goMiddle()">NO 🙄</button>
+</div>
+<div class="page" id="p4">
+<div class="slime">🟢😱🟢</div>
+<h1 class="slime-text">U ARE GETTING SLIMED!!!</h1>
+<p style="color:#aaffaa;font-weight:bold">You said NO to Anna?!<br>SLIME ATTACK! 💚💦</p>
+<br><button class="green" onclick="goBack()">Okay sorry, I love u 😭</button>
+</div>
+<div class="page" id="p5">
+<img class="gif" src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif">
+<div style="font-size:80px">💐🌹🌷🌸</div>
+<h1>For You My Love 💐😏</h1>
+<p>VC tonight? Don't be late 😏💋</p><br>
+<button onclick="go(1)">Play Again 🔁</button>
+</div>
+<div class="page" id="p6">
+<div style="font-size:120px">🖕😒</div>
+<h1 style="color:white">OH REALLY? 🖕</h1>
+<p style="color:#ffcccc">You broke my heart...<br>AND MY SCREEN!</p>
+<br><button onclick="goBack2()">Sorry Anna, VC please 🥺</button>
+</div>
+<div id="crack"></div>
+<script>
+function go(n){
+document.getElementById('body').className='';
+document.getElementById('body').style.background='#ffe3f2';
+document.getElementById('crack').style.display='none';
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById('p'+n).classList.add('active');
+}
+function goSlime(){document.getElementById('body').className='slime-body';go(4);}
+function goBouquet(){document.getElementById('body').style.background='#ffb6d9';go(5);}
+function goMiddle(){document.getElementById('body').style.background='#111';document.getElementById('body').className='shake';document.getElementById('crack').style.display='block';go(6);}
+function goBack(){go(2);}
+function goBack2(){go(3);}
+</script>
+</body>
+</html>
