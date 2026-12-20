@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Anna's Game 😼</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#ffe3f2;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;transition:0.3s}
+.page{display:none;padding:20px;width:100%}
+.page.active{display:block;animation:pop .5s}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.big{font-size:110px;animation:bounce 1.5s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+h1{font-size:30px;color:#ff2e88;margin:12px 0;text-shadow:0 0 10px white}
+p{font-size:18px;color:#555}
+button{background:#ff2e88;color:#fff;border:none;padding:14px 32px;border-radius:30px;font-size:19px;font-weight:bold;margin:10px;cursor:pointer;box-shadow:0 5px 15px rgba(0,0,0,.2)}
+button:active{transform:scale(.9)}
+button.white{background:#fff;color:#ff2e88}
+button.green{background:#00c853}
+button.red{background:#222}
+/* SLIME */
+.slime-body{background:#0a2e00 !important}
+.slime{font-size:100px;animation:drip 1s infinite}
+@keyframes drip{0%,100%{transform:translateY(0)}50%{transform:translateY(15px) scaleY(1.1)}}
+.slime-text{color:#7CFC00 !important;text-shadow:0 0 20px #00ff00}
+/* CRACKED */
+#crack{position:fixed;inset:0;display:none;pointer-events:none;z-index:99;background:
+repeating-linear-gradient(45deg,transparent 0 90px,rgba(255,255,255,.6) 91px 92px),
+repeating-linear-gradient(-45deg,transparent 0 70px,rgba(255,255,255,.6) 71px 72px),
+repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.5) 121px 122px)}
+.shake{animation:shake .3s infinite}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(5px,-5px)}75%{transform:translate(-5px,5px)}}
+.gif{width:220px;border
