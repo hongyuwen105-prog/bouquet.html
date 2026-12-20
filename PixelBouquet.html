@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>For You 💐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:monospace}
+canvas{position:fixed;inset:0;display:block}
+#code{position:fixed;left:0;right:0;bottom:0;height:90px;overflow:hidden;color:#888;font-size:10px;line-height:13px;padding:5px;opacity:.7;pointer-events:none}
+#code div{white-space:nowrap}
+#name{position:fixed;bottom:100px;left:0;width:100%;text-align:center;color:white;font-family:Arial;font-size:12px;opacity:.6;letter-spacing:2px}
+#tap{position:fixed;top:15px;width:100%;text-align:center;color:#ffb6d9;font-family:Arial;font-size:14px;z-index:10}
+</style>
+</head>
+<body>
+<div id="tap">Tap to replay ✨</div>
+<div id="name">halilcolak.dev style • made with love</div>
+<canvas id="c"></canvas>
+<div id="code"></div>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,parts=[],targets=[],t=0;
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;build();}
+addEventListener('resize',resize);
+
+// 1. DRAW BOUQUET ON HIDDEN CANVAS TO GET PIXEL POSITIONS
+function build(){
+let off=document.createElement('canvas');off.width=W;off.height=H;
+let o=off.getContext('2d');
+let cx=W/2, cy=H*0.48, S=Math.min(W,H)/380; // scale
+// WRAPPING - pink cone
+o.fillStyle='#f2a0c0';o.beginPath();
+o.moveTo(cx-150*S,cy-40*S);o.lineTo(cx+150*S,cy-40*S);o.lineTo(cx+20*S,cy+180*S);o.lineTo(cx-20*S,cy+180*S);o.closePath();o.fill();
+// ribbon
+o.fillStyle='#fff';o.fillRect(cx-25*S,cy+155*S,50*S,18*S);
+o.fillStyle='#ffb6d9';o.beginPath();o.ellipse(cx,cy+195*S,35*S,22*S,0,0,7);o.fill();
+// ROSES - circles
+let roses=[[-90,-90,55],[90,-90,55],[0,-120,60],[-50,-40,45],[60,-40,45],[0,-60,50],[-120,-20,40],[120,-20,40]];
+for(let r of roses){
+  o.fillStyle='#e88aa0';o.beginPath();o.arc(cx+r[0]*S,cy+r[1]*S,r[2]*S,0,7);o.fill();
+  o.fillStyle='#ff8fab';o.beginPath();o.arc(cx+r[0]*S,cy+r[1]*S,r[2]*0.6*S,0,7);o.fill();
+}
+// LILIES - 6 petals each
+function lily(x,y,sz,rot){
+  for(let i=0;i<6;i++){
+    let a=rot+i*Math.PI/3;
+    o.save();o.translate(cx+x*S,cy+y*S);o.rotate(a);
+    o.fillStyle=i%2?'#ff5da2':'#ffd6e8';
+    o.beginPath();o.ellipse(sz*0.6*S,0,sz*0.7*S,sz*0.32*S,0,0,7);o.fill();
+    o.restore();
+  }
+  o.fillStyle='#ffe93d';o.beginPath();o.arc(cx+x*S,cy+y*S,6*S,0,7);o.fill();
+}
+lily(0,-140,55,0);lily(-110,-80,50,0.5);lily(110,-80,50,1);lily(-70,-150,45,0.3);lily(70,-150,45,0.8);lily(0,-70,48,0.2);
+// leaves
+o.fillStyle='#2e8b57';o.fillRect(cx-160*S,cy-30*S,30*S,12*S);o.fillRect(cx+130*S,cy-30*S,30*S,12*S);
+// SAMPLE PIXELS
+let data=o.getImageData(0,0,W,H).data;
+targets=[];parts=[];
+for(let y=0;y<H;y+=4){for(let x=0;x<W;x+=4){
+  let idx=(y*W+x)*4; if(data[idx+3]>50){
+    let col=`rgb(${data[idx]},${data[idx+1]},${data[idx+2]})`;
+    targets.push({x,y,col});
+  }
+}}
+// limit for no glitch on phone
+if(targets.length>3500) targets=targets.filter((_,i)=>i%2===0);
+for(let tg of targets){
+  parts.push({x:Math.random()*W,y:Math.random()*H,tx:tg.x,ty:tg.y,c:tg.col,s:Math.random()*1.8+0.8,sp:0.04+Math.random()*0.04});
+}
+}
+build();
+// BUTTERFLY
+let bx=0,by=0;
+function draw(){
+ctx.fillStyle='rgba(0,0,0,0.25)';ctx.fillRect(0,0,W,H);
+t+=0.01;
+// bouquet particles - smooth ease, no glitch
+for(let p of parts){
+  p.x+=(p.tx-p.x)*p.sp; p.y+=(p.ty-p.y)*p.sp;
+  ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.s,p.s);
+}
+// butterfly - blue
+bx=W/2+Math.cos(t*1.2)*Math.min(W,H)*0.45;
+by=H*0.35+Math.sin(t*2.1)*60;
+ctx.font='28px Arial';ctx.fillText('🦋',bx,by);
+requestAnimationFrame(draw);
+}
+draw();
+addEventListener('click',()=>{build();});
+// FAKE CODE SCROLLING
+let codes=['def build_points():','  points = sample(bouquet)','  for p in points:','    p.x += (p.tx-p.x)*0.05','    draw_pixel(p)','def lily(x,y):','  for petal in range(6):','    rotate(petal*60)','    ellipse(pink)','def rose(x,y):','  circle(#ff8fab)','  circle(#e88aa0)','halilcolak.dev','bouquet = make()','butterfly.fly()'];
+let codeEl=document.getElementById('code');
+setInterval(()=>{
+  let d=document.createElement('div');d.textContent=Math.floor(Math.random()*300)+'  '+codes[Math.floor(Math.random()*codes.length)];
+  codeEl.appendChild(d);
+  if(codeEl.children.length>7) codeEl.removeChild(codeEl.firstChild);
+},180);
+</script>
+</body>
+</html>
