@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Galaxy Tulip Bloom 🌷🌌</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:Arial}
+canvas{position:fixed;inset:0;display:block}
+#hint{position:fixed;top:14px;width:100%;text-align:center;color:#fff;font-size:14px;z-index:10;text-shadow:0 0 10px #b967ff}
+#status{position:fixed;bottom:20px;width:100%;text-align:center;color:#ffe93d;font-size:14px;font-weight:bold;z-index:10}
+</style>
+</head>
+<body>
+<div id="hint">🌌 Galaxy Tulip 🌷</div>
+<div id="status">🌱 Bud...</div>
+<canvas id="c"></canvas>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,t=0,open=0,phase='closing',timer=0,petals=[],stars=[],nebula=[];
+let status=document.getElementById('status');
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=[];nebula=[];
+ for(let i=0;i<220;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8,tw:Math.random()*6.28});
+ for(let i=0;i<25;i++)nebula.push({x:Math.random()*W,y:Math.random()*H*0.7,r:60+Math.random()*120,color:['#b967ff','#00e5ff','#ff2e88','#4a00ff'][Math.floor(Math.random()*4)],a:0.08+Math.random()*0.08});
+}
+addEventListener('resize',resize);resize();
+function burst(){petals=[];for(let i=0;i<50;i++)petals.push({x:W/2+(Math.random()-0.5)*80,y:H*0.45,vx:(Math.random()-0.5)*3,vy:-Math.random()*3,life:1,color:['#ff8fab','#ff5da2','#b967ff','#00e5ff'][Math.floor(Math.random()*4)]});}
+function draw(){
+ t+=0.02; timer++;
+ // AUTO BLOOM LOOP: 0-100 closed, 100-250 opening, 250-400 fully open, 400-500 closing, repeat
+ if(timer<100){phase='closing';open=Math.max(0,open-0.01);status.textContent='🌱 Bud...';}
+ else if(timer<260){phase='opening';open=Math.min(1,open+0.012);status.textContent='🌷 Blooming... ✨';}
+ else if(timer<420){open=1;status.textContent='🌸 FULLY BLOOMED! 💖'; if(timer==260) burst();}
+ else if(timer<550){open=Math.max(0,open-0.01);status.textContent='🥀 Closing...';}
+ else {timer=0;}
+ // GALAXY
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05010f');g.addColorStop(0.5,'#12002e');g.addColorStop(1,'#000');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let n of nebula){let rg=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r);rg.addColorStop(0,n.color);rg.addColorStop(1,'transparent');ctx.globalAlpha=n.a;ctx.fillStyle=rg;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);ctx.fill();ctx.globalAlpha=1;}
+ for(let s of stars){let a=0.4+Math.abs(Math.sin(t+s.tw))*0.6;ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.fillRect(s.x,s.y,s.r,s.r);}
+ if(Math.random()<0.01){let sx=Math.random()*W,sy=Math.random()*H*0.3;ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+60,sy+30);ctx.stroke();}
+ let cx=W/2, cy=H*0.62;
+ ctx.fillStyle='rgba(0,0,0,0.4)';ctx.fillRect(0,H*0.82,W,H*0.18);
+ // stem grows with bloom
+ ctx.strokeStyle='#00e676';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(cx,cy+150);ctx.lineTo(cx,cy-40+(1-open)*30);ctx.stroke();
+ ctx.fillStyle='#00c25a';ctx.beginPath();ctx.ellipse(cx-35,cy+80,38,11,-0.5,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(cx+35,cy+100,38,11,0.5,0,7);ctx.fill();
+ // TULIP - open controls spread
+ let spread=open*65;
+ let petalH=80+open*55; // bud small -> bloom big
+ // back petals
+ ctx.fillStyle='#b967ff';ctx.beginPath();ctx.ellipse(cx-spread*0.6,cy-50,36,petalH*0.6,-0.3-open*0.6,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(cx+spread*0.6,cy-50,36,petalH*0.6,0.3+open*0.6,0,7);ctx.fill();
+ // middle
+ ctx.fillStyle='#ff2e88';ctx.beginPath();ctx.ellipse(cx-spread*0.3,cy-60,32,petalH*0.7,-0.15-open*0.4,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(cx+spread*0.3,cy-60,32,petalH*0.7,0.15+open*0.4,0,7);ctx.fill();
+ // front - galaxy gradient
+ let pg=ctx.createLinearGradient(cx,cy-150,cx,cy+20);pg.addColorStop(0,'#ff5da2');pg.addColorStop(0.5,'#b967ff');pg.addColorStop(1,'#00e5ff');
+ ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(cx,cy-45,40,petalH*0.65,0,0,7);ctx.fill();
+ // golden glow when fully open
+ if(open>0.7){ctx.fillStyle=`rgba(255,233,61,${(open-0.7)*2})`;ctx.beginPath();ctx.arc(cx,cy-40,14+open*14,0,7);ctx.fill();}
+ // falling petals
+ for(let p of petals){p.x+=p.vx;p.y+=p.vy;p.vy+=0.08;p.life-=0.01;ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(p.x,p.y,8,5,p.x*0.01,0,7);ctx.fill();ctx.globalAlpha=1;}
+ petals=petals.filter(p=>p.life>0);
+ requestAnimationFrame(draw);
+}
+draw();
+addEventListener('click',()=>{timer=100;}); // tap = force bloom now
+</script>
+</body>
+</html>
