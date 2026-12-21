@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>💖 Love Bouquet</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#261844;overflow:hidden;font-family:Arial}
+canvas{position:fixed;inset:0;display:block}
+#hint{position:fixed;top:12px;width:100%;text-align:center;color:#fff;font-size:14px;font-weight:bold;z-index:10;text-shadow:0 0 8px #ff2e6a}
+#love{position:fixed;top:38px;width:100%;text-align:center;color:#ffb3c6;font-size:12px;z-index:10;letter-spacing:2px}
+#btn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#ff2e6a;color:#fff;border:none;padding:12px 28px;border-radius:25px;font-size:16px;font-weight:bold;z-index:10;box-shadow:0 0 20px #ff2e6a}
+</style>
+</head>
+<body>
+<div id="hint">💖 Love Bouquet</div>
+<div id="love">TAP FOR NEW COLOURS</div>
+<canvas id="c"></canvas>
+<button id="btn" onclick="replay(true)">💖 New Colours</button>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,t=0,flowers=[],sparkles=[];
+let ROSE=['#dc143c','#ff698c','#ff8c64','#ffc83c','#fae8de','#a03cbe','#f05032'];
+let TULIP=['#ff465a','#ffa064','#ffeb46','#be50dc','#ff78be','#f5f5fa','#5a78f0','#f02828'];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;build();}
+function build(){
+  flowers=[];sparkles=[];
+  let tieX=W/2, tieY=H*0.82;
+  for(let i=0;i<7;i++){
+    let ang=(-48 + i*(96/6))*Math.PI/180;
+    flowers.push(makeFlower(i%2==0?'tulip':'rose',ang, H*0.45, Math.random()*0.5, tieX, tieY));
+  }
+  for(let i=0;i<5;i++){
+    let ang=(-38 + i*(76/4))*Math.PI/180;
+    flowers.push(makeFlower(i%2==0?'rose':'tulip',ang, H*0.32, 0.5+Math.random()*0.5, tieX, tieY));
+  }
+  flowers.sort((a,b)=>a.finalY-b.finalY);
+}
+function makeFlower(kind,ang,len,delay,tieX,tieY){
+  return {
+    kind, ang, len, delay,
+    rot:Math.random()*Math.PI*2,
+    size: kind=='rose'? 38+Math.random()*6 : 64+Math.random()*8,
+    base: kind=='rose'? ROSE[Math.floor(Math.random()*ROSE.length)] : TULIP[Math.floor(Math.random()*TULIP.length)],
+    tieX, tieY,
+    finalY: tieY - Math.cos(ang)*len,
+    phase:Math.random()*Math.PI*2,
+    sparked:false
+  };
+}
+function replay(newColors){
+  t=0;sparkles=[];
+  flowers.forEach(f=>{f.sparked=false; if(newColors) f.base=f.kind=='rose'?ROSE[Math.floor(Math.random()*ROSE.length)]:TULIP[Math.floor(Math.random()*TULIP.length)];});
+}
+function hexToRgb(h){let r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return [r,g,b];}
+function mix(h1,h2,amt){
+  let a=hexToRgb(h1),b=hexToRgb(h2);
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*amt)},${Math.round(a[1]+(b[1]-a[1])*amt)},${Math.round(a[2]+(b[2]-a[2])*amt)})`;
+}
+function clamp01(x){return Math.max(0,Math.min(1,x));}
+function easeOutCubic(x){return 1-Math.pow(1-x,3);}
+function easeOutBack(x){let c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);}
+function bez(p0,p1,p2,tt){
+  let u=1-tt;return [u*u*p0[0]+2*u*tt*p1[0]+tt*tt*p2[0], u*u*p0[1]+2*u*tt*p1[1]+tt*tt*p2[1]];
+}
+function petalPts(cx,cy,ang,len,wid,sharp){
+  let ca=Math.cos(ang),sa=Math.sin(ang),A=[],B=[];
+  for(let i=0;i<=16;i++){
+    let tt=i/16, s=Math.max(0,Math.sin(Math.PI*Math.pow(tt,sharp))), w=wid*Math.pow(tt,0.8), x=len*tt;
+    A.push([cx+x*ca-w*sa, cy+x*sa+w*ca]); B.push([cx+x*ca+w*sa, cy+x*sa-w*ca]);
+  } return A.concat(B.reverse());
+}
+function drawPetal(pts,fill,edge){
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let p of pts)ctx.lineTo(p[0],p[1]);ctx.closePath();
+  ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.stroke();
+}
+function drawRose(cx,cy,R,bloom,base,rot){
+  let light=mix(base,'#ffffff',0.35), dark=mix(base,'#000000',0.45);
+  let b=Math.max(0,Math.min(bloom,1.15));
+  for(let k=0;k<5;k++){let a=rot+k*2*Math.PI/5;drawPetal(petalPts(cx,cy,a,R*0.8,R*0.45,0.75),'#288c46','#165c30');}
+  let layers=[[7,1],[6,0.84],[5,0.68],[4,0.52],[3,0.38],[2,0.25]];
+  layers.forEach((L,i)=>{
+    let n=L[0],s=L[1],frac=i/layers.length;
+    let col=mix(base,'#ffffff',0.15+0.8*frac);
+    let len=R*s*(0.45+0.55*b), wid=len*0.72, off=len*0.05;
+    for(let k=0;k<n;k++){
+      let a=rot+i*0.9+k*2*Math.PI/n;
+      drawPetal(petalPts(cx+Math.cos(a)*off,cy+Math.sin(a)*off,a,len,wid,1.05),col,mix(col,'#000000',0.5));
+    }
+  });
+}
+function drawTulip(cx,cy,size,bloom,base,dir){
+  let light=mix(base,'#ffffff',0.3), dark=mix(base,'#000000',0.3);
+  let b=Math.max(0,Math.min(bloom,1.15));
+  let spread=0.08+0.5*b, len=size*(0.55+0.45*b), wid=len*0.72;
+  [[-spread*1.7,dark],[spread*1.7,dark],[-spread,light],[spread,light],[0,light]].forEach(P=>{
+    drawPetal(petalPts(cx,cy,dir+P[0],len,wid,0.7),P[1],mix(P[1],'#000000',0.4));
+  });
+  ctx.fillStyle='#288c46';ctx.beginPath();ctx.arc(cx,cy,Math.max(3,size*0.08),0,7);ctx.fill();
+}
+function draw(){
+  t+=1/60;
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#261844');g.addColorStop(1,'#ffc4aa');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<20;i++){ctx.fillStyle='rgba(255,255,255,0.08)';ctx.beginPath();ctx.arc((i*137)%W,(i*89)%(H-200),14+(i%3)*12,0,7);ctx.fill();}
+  let tieX=W/2, tieY=H*0.82;
+  flowers.forEach(f=>{
+    let tt=Math.max(0,t-f.delay);
+    let grow=easeOutCubic(clamp01(tt/1.3));
+    if(grow<=0.01) return;
+    let sway=Math.sin(t*1.3+f.phase)*3;
+    let headX=tieX+Math.sin(f.ang)*f.len+sway, headY=tieY-Math.cos(f.ang)*f.len;
+    let midX=tieX+Math.sin(f.ang)*f.len*0.3+sway*0.5, midY=tieY-Math.cos(f.ang)*f.len+0.62*f.len;
+    ctx.strokeStyle='#165c30';ctx.lineWidth=7;ctx.beginPath();
+    for(let i=0;i<=24;i++){let p=bez([tieX,tieY],[midX,midY],[headX,headY],grow*i/24);if(i==0)ctx.moveTo(p[0],p[1]);else ctx.lineTo(p[0],p[1]);}ctx.stroke();
+    ctx.strokeStyle='#288c46';ctx.lineWidth=4;ctx.stroke();
+  });
+  let wrapTopY=H*0.64, wrapBotY=H*0.92, wrapW=W*0.28;
+  ctx.fillStyle='#ffd6e0';ctx.beginPath();ctx.moveTo(tieX,wrapBotY);ctx.lineTo(tieX-wrapW,wrapTopY);ctx.lineTo(tieX+wrapW,wrapTopY);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f7becd';ctx.beginPath();ctx.moveTo(tieX,wrapBotY);ctx.lineTo(tieX-wrapW,wrapTopY);ctx.lineTo(tieX-5,wrapTopY+40);ctx.closePath();ctx.fill();
+  let ry1=H*0.76, ry2=H*0.79;
+  ctx.fillStyle='#c82850';ctx.fillRect(tieX-wrapW*0.75,ry1,wrapW*1.5,ry2-ry1);
+  let bx=tieX, by=(ry1+ry2)/2;
+  ctx.fillStyle='#e13c6e';ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx-55,by-20);ctx.lineTo(bx-62,by+20);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx+55,by-20);ctx.lineTo(bx+62,by+20);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f55a87';ctx.beginPath();ctx.arc(bx,by,12,0,7);ctx.fill();
+  flowers.forEach(f=>{
+    let tt=Math.max(0,t-f.delay);
+    let grow=easeOutCubic(clamp01(tt/1.3));
+    let bloom=tt>1?easeOutBack(clamp01((tt-1)/2.6)):0;
+    if(grow<=0.05) return;
+    let sway=Math.sin(t*1.3+f.phase)*3;
+    let headX=tieX+Math.sin(f.ang)*f.len+sway, headY=tieY-Math.cos(f.ang)*f.len;
+    let midX=tieX+Math.sin(f.ang)*f.len*0.3+sway*0.5, midY=tieY-Math.cos(f.ang)*f.len+0.62*f.len;
+    let hp=bez([tieX,tieY],[midX,midY],[headX,headY],grow);
+    if(f.kind=='rose') drawRose(hp[0],hp[1],f.size*grow,bloom,f.base,f.rot);
+    else drawTulip(hp[0],hp[1],f.size*grow*0.9,bloom,f.base,Math.atan2(headY-tieY,headX-tieX)-Math.PI/2);
+    if(bloom>=1 && !f.sparked){
+      f.sparked=true;
+      for(let i=0;i<10;i++){let a=Math.random()*Math.PI*2,sp=30+Math.random()*60;sparkles.push({x:hp[0],y:hp[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,life:0.6+Math.random()*0.6,col:mix(f.base,'#ffffff',0.5)});}
+    }
+  });
+  sparkles=sparkles.filter(s=>s.life>0);
+  sparkles.forEach(s=>{s.x+=s.vx/60;s.y+=s.vy/60;s.life-=1/60;ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,Math.max(1,4*s.life),0,7);ctx.fill();});
+  requestAnimationFrame(draw);
+}
+resize();addEventListener('resize',resize);
+cv.addEventListener('click',()=>replay(true));
+draw();
+</script>
+</body>
+</html>
