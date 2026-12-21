@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>That Face 💁‍♀️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:Arial;overflow:hidden}
+#wrap{position:relative;width:300px;height:420px}
+#hair-back{position:absolute;width:280px;height:380px;background:#6b4a2f;border-radius:140px 140px 40px 40px;left:10px;top:10px;box-shadow:0 0 30px rgba(0,0,0,.5)}
+#face{position:absolute;width:190px;height:235px;background:#f8dcc8;border-radius:95px 95px 85px 85px;left:55px;top:45px;box-shadow:inset 0 -10px 20px rgba(0,0,0,.06)}
+#hair-top{position:absolute;width:190px;height:70px;background:#6b4a2f;border-radius:95px 95px 20px 20px;left:55px;top:38px}
+#hair-sideL{position:absolute;width:38px;height:200px;background:#6b4a2f;border-radius:20px;left:48px;top:80px}
+#hair-sideR{position:absolute;width:38px;height:200px;background:#6b4a2f;border-radius:20px;right:48px;top:80px}
+.brow{position:absolute;width:42px;height:8px;background:#4a2f1a;border-radius:10px;top:115px}
+#browL{left:78px;transform:rotate(-4deg)}#browR{right:78px;transform:rotate(4deg)}
+.eye{position:absolute;width:38px;height:20px;background:#fff;border-radius:50%;top:138px;overflow:hidden;border:1px solid #ddd}
+#eyeL{left:78px}#eyeR{right:78px}
+.pupil{width:16px;height:16px;background:#1a1a1a;border-radius:50%;position:absolute;left:11px;top:2px}
+.pupil:after{content:'';width:5px;height:5px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px}
+.lash{position:absolute;top:132px;font-size:16px}
+#nose{position:absolute;left:50%;transform:translateX(-50%);top:165px;text-align:center;font-size:20px;line-height:1}
+#nose b{display:block;font-size:10px;letter-spacing:6px}
+#mouth{position:absolute;width:58px;height:22px;background:#e88a8a;border-radius:30px 30px 15px 15px;left:50%;transform:translateX(-50%);top:208px;border-bottom:3px solid #c96a6a}
+#mouth:after{content:'';position:absolute;width:58px;height:8px;background:#d67a7a;border-radius:50%;top:10px;left:0}
+#chin{position:absolute;width:60px;height:20px;background:#f8dcc8;border-radius:0 0 30px 30px;left:50%;transform:translateX(-50%);top:265px}
+#hand{position:absolute;left:-10px;top:270px;width:180px;height:42px;background:#f8dcc8;border-radius:25px;transform:rotate(-4deg);box-shadow:0 5px 15px rgba(0,0,0,.2);z-index:10}
+#hand:before{content:'';position:absolute;width:70px;height:14px;background:#f8dcc8;border-radius:10px;right:-20px;top:12px}
+#hand:after{content:'✨';position:absolute;right:-28px;top:8px;font-size:18px}
+#neck{position:absolute;width:70px;height:60px;background:#f0c8a8;left:50%;transform:translateX(-50%);top:285px}
+h2{color:#fff;margin-top:10px;font-size:16px}
+p{color:#aaa;font-size:12px;margin-top:5px}
+button{margin-top:14px;background:#ff5da2;color:#fff;border:none;padding:11px 24px;border-radius:25px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hair-back"></div>
+  <div id="neck"></div>
+  <div id="face"></div>
+  <div id="hair-top"></div>
+  <div id="hair-sideL"></div>
+  <div id="hair-sideR"></div>
+  <div class="brow" id="browL"></div>
+  <div class="brow" id="browR"></div>
+  <div class="eye" id="eyeL"><div class="pupil"></div></div>
+  <div class="eye" id="eyeR"><div class="pupil"></div></div>
+  <div id="nose">👃<b>••</b></div>
+  <div id="mouth"></div>
+  <div id="chin"></div>
+  <div id="hand"></div>
+</div>
+<h2 id="txt">💁‍♀️ That pose...</h2>
+<p>Tap face = Blink • Tap hand = Wave</p>
+<button onclick="wink()">😉 Wink</button>
+<script>
+let txt=document.getElementById('txt');
+let eyes=document.querySelectorAll('.eye');
+document.getElementById('wrap').addEventListener('click',()=>{
+  eyes.forEach(e=>{e.style.height='2px';setTimeout(()=>e.style.height='20px',180);});
+  txt.textContent='😮 *blink*';
+  setTimeout(()=>txt.textContent='💁‍♀️ That pose...',1000);
+});
+function wink(){
+  document.getElementById('eyeR').style.height='2px';
+  txt.textContent='😉 Wink!';
+  setTimeout(()=>{document.getElementById('eyeR').style.height='20px';txt.textContent='💁‍♀️ That pose...';},800);
+}
+// Eyes follow
+document.addEventListener('mousemove',e=>{
+  let pupils=document.querySelectorAll('.pupil');
+  pupils.forEach(p=>{p.style.transform=`translate(${Math.max(-4,Math.min(4,(e.clientX-innerWidth/2)/40))}px,${Math.max(-2,Math.min(2,(e.clientY-200)/40))}px)`;});
+});
+</script>
+</body>
+</html>
