@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>🥺 I'm Sorry</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a0a;overflow:hidden;font-family:Arial;color:#fff}
+canvas{position:fixed;inset:0;display:block}
+#top{position:fixed;top:0;left:0;width:100%;padding:28px 16px 8px;text-align:center;z-index:10;background:linear-gradient(to bottom,rgba(0,0,0,.95),transparent);pointer-events:none}
+#top h1{font-size:78px;line-height:1.1;text-shadow:0 0 40px #ff4d6d}
+#top h1 span{color:#ff4d6d}
+#top p{font-size:26px;opacity:.95;margin-top:10px;line-height:1.4}
+#count{position:fixed;bottom:140px;width:100%;text-align:center;z-index:10;font-size:30px;font-weight:bold;letter-spacing:3px;color:#ffb3c6;pointer-events:none;text-shadow:0 0 20px #ff2e6a}
+#btn{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#ff2e6a;color:#fff;border:none;padding:24px 60px;border-radius:40px;font-size:30px;font-weight:bold;z-index:10;box-shadow:0 0 45px #ff2e6a;white-space:nowrap}
+#heart{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:200px;z-index:5;opacity:.95;text-shadow:0 0 70px #ff2e6a;pointer-events:none;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+#center{position:fixed;top:37%;left:0;width:100%;text-align:center;z-index:6;pointer-events:none;text-shadow:0 0 30px #ff2e6a}
+#center h2{font-size:68px}
+#center p{font-size:30px;color:#ffb3c6;margin-top:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="top">
+<h1>I AM <span>sorry</span></h1>
+<p>POV: I couldn't say sorry out loud...<br>so I wrote it 9,000 times in 100+ languages 🥺</p>
+</div>
+<div id="heart">💔</div>
+<div id="center"><h2>I AM sorry</h2><p>in every language I know<br>please forgive me 🥺</p></div>
+<canvas id="c"></canvas>
+<div id="count">SORRY x <span id="num">0</span> / 9000</div>
+<button id="btn" onclick="replay()">🥺 Say It Again</button>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,t=0,words=[];
+// 100+ LANGUAGES - I AM SORRY!
+let LANGS=[
+"I AM sorry", // English
+"Lo siento", // Spanish
+"Je suis désolé", // French
+"Es tut mir leid", // German
+"Mi dispiace", // Italian
+"Desculpe", // Portuguese
+"Het spijt me", // Dutch
+"Jag är ledsen", // Swedish
+"Jeg er ked af det", // Danish
+"Jeg beklager", // Norwegian
+"Anteeksi", // Finnish
+"Förlåt", // Swedish 2
+"Przepraszam", // Polish
+"Promiň", // Czech
+"Omlouvám se", // Czech 2
+"Sajnálom", // Hungarian
+"Îmi pare rău", // Romanian
+"Съжалявам", // Bulgarian
+"Žao mi je", // Croatian / Serbian
+"Oprostite", // Croatian 2
+"Žal mi je", // Slovenian
+"Prepáč", // Slovak
+"Prepáčte", // Slovak 2
+"Atleiskite", // Lithuanian
+"Atvaino", // Latvian
+"Vabandust", // Estonian
+"I'm sorry", // English 2
+"I AM sorry", // English 3
+"Мне очень жаль", // Russian
+"Прости меня", // Russian 2
+"Извини", // Russian 3
+"Вибач мені", // Ukrainian
+"Пробач", // Ukrainian 2
+"მაპატიე", // Georgian
+"Ներիր ինձ", // Armenian
+"Bağışla məni", // Azerbaijani
+"Kechir", // Uzbek
+"Kechirasiz", // Uzbek 2
+"Keshir meni", // Kazakh
+"Kechiriñiz", // Kyrgyz
+"Keçir məni", // Turkmen
+"Üzgünüm", // Turkish
+"Özür dilerim", // Turkish 2
+"Affedersin", // Turkish 3
+"Συγγνώμη", // Greek
+"Συγχώρεσέ με", // Greek 2
+"מצטער", // Hebrew
+"אני מצטער", // Hebrew 2
+"أنا آسف", // Arabic
+"عذراً", // Arabic 2
+"سامحني", // Arabic 3
+"متأسفم", // Persian
+"ببخشید", // Persian 2
+"معذرت می‌خوام", // Persian 3
+"मुझे खेद है", // Hindi
+"माफ़ करो", // Hindi 2
+"माफ कीजिए", // Hindi 3
+"আমি দুঃখিত", // Bengali
+"দুঃখিত", // Bengali 2
+"ক্ষমা করো", // Bengali 3
+"ਮਾਫ਼ ਕਰੋ", // Punjabi
+"ਮੈਨੂੰ ਅਫ਼ਸੋਸ ਹੈ", // Punjabi 2
+"માફ કરશો", // Gujarati
+"माफ करा", // Marathi
+"ಕ್ಷಮಿಸಿ", // Kannada
+"ಕ್ಷಮಿಸು", // Kannada 2
+"క్షమించండి", // Telugu
+"மன்னிக்கவும்", // Tamil
+"ക്ഷമിക്കണം", // Malayalam
+"ମୁଁ ଦୁଃଖିତ", // Odia
+"ক্ষমা কৰিব", // Assamese
+"माफ गर्नुहोस्", // Nepali
+"मलाई माफ गर्नुहोस्", // Nepali 2
+"මට සමාවෙන්න", // Sinhala
+"މާފުކުރޭ", // Dhivehi
+"I'm sorry", "I AM sorry", "Sorry", "Sorry ya",
+"ごめんなさい", // Japanese
+"ごめんね", // Japanese 2
+"すみません", // Japanese 3
+"申し訳ありません", // Japanese 4
+"미안해", // Korean
+"죄송합니다", // Korean 2
+"미안합니다", // Korean 3
+"对不起", // Chinese
+"抱歉", // Chinese 2
+"不好意思", // Chinese 3
+"對唔住", // Cantonese
+"唔好意思", // Cantonese 2
+"ขอโทษ", // Thai
+"ขอโทษนะ", // Thai 2
+"Xin lỗi", // Vietnamese
+"Tôi xin lỗi", // Vietnamese 2
+"Maaf", // Indonesian / Malay
+"Maafkan aku", // Indonesian 2
+"Maafkan saya", // Malay 2
+"Sorry ya", "Maaf ya",
+"Patawad", // Filipino
+"Pasensya na", // Filipino 2
+"Paumanhin", // Filipino 3
+"Maafkan saya", // Malay
+"Sala", // Khmer
+"Som toh", // Lao
+"Khuab tsi", // Hmong
+"I'm sorry", "I AM sorry",
+"Naku sorry", // Swahili
+"Samahani", // Swahili 2
+"Pole", // Swahili 3
+"Ndapologize", // Shona
+"Uxolo", // Xhosa / Zulu
+"Ngiyaxolisa", // Zulu
+"Ke kopa tshwarelo", // Sotho
+"Re go kopa tshwarelo", // Tswana
+"Ndiyakuxolisa", // Xhosa 2
+"I'm sorry", "I AM sorry",
+"Lo siento mucho", // Spanish 2
+"Perdón", "Perdóname",
+"Je suis vraiment désolé", // French 2
+"Pardon", "Pardonnez-moi",
+"Es tut mir so leid", // German 2
+"Verzeih mir", // German 3
+"Scusami", // Italian 2
+"Perdonami", // Italian 3
+"Desculpa", // Portuguese 2
+"Me desculpe", // Portuguese 3
+"Het spijt me zo", // Dutch 2
+"Sorry hoor", // Dutch 3
+"I'm sorry", "I AM sorry", "I'm so sorry",
+"Forgive me", "Please forgive me", "I AM sorry",
+"Skuzani", "Skuzani", "Skuzani"
+];
+let COLORS=['#ff4d6d','#ff8fab','#ffffff','#ffb3c6','#ff2e6a','#ffc0cb','#ff6b9d','#ffd6e0'];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;build();}
+function build(){
+  words=[];
+  for(let i=0;i<9000;i++){
+    words.push({
+      txt: LANGS[Math.floor(Math.random()*LANGS.length)],
+      x: Math.random()*W,
+      y: Math.random()*H,
+      s: 28+Math.random()*42,
+      col: COLORS[Math.floor(Math.random()*COLORS.length)],
+      o: 0.35+Math.random()*0.65,
+      vy: 0.5+Math.random()*1.2,
+      ph: Math.random()*Math.PI*2
+    });
+  }
+}
+function replay(){t=0;build();}
+function draw(){
+  t+=1/60;
+  ctx.fillStyle='rgba(10,10,10,0.32)';ctx.fillRect(0,0,W,H);
+  let g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,W*0.8);
+  g.addColorStop(0,'rgba(255,46,106,0.28)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  let shown=Math.min(9000, Math.floor(t*1000));
+  document.getElementById('num').textContent=shown;
+  ctx.textAlign='center';
+  for(let i=0;i<shown;i++){
+    let w=words[i];
+    let y=(w.y - t*w.vy*30) % H; if(y<0) y+=H;
+    let twinkle=0.6+0.4*Math.sin(t*2+w.ph);
+    ctx.globalAlpha=w.o*twinkle;
+    ctx.font=`bold ${w.s}px Arial`;
+    ctx.shadowColor=w.col;ctx.shadowBlur=20;
+    ctx.fillStyle=w.col;
+    ctx.fillText(w.txt, w.x, y);
+  }
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  requestAnimationFrame(draw);
+}
+resize();addEventListener('resize',resize);
+cv.addEventListener('click',()=>replay());
+draw();
+</script>
+</body>
+</html>
