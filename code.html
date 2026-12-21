@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tulip Code 🌷💻</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;font-family:Arial;overflow:hidden}
+#top{height:55vh;position:relative;background:radial-gradient(circle at 50% 50%, #2a0015 0%, #05010f 70%);overflow:hidden}
+canvas{position:absolute;inset:0;display:block}
+#bottom{height:45vh;background:#0f0f12;border-top:2px solid #ff2e88;padding:10px 14px;overflow:hidden;position:relative}
+#file{color:#888;font-size:12px;margin-bottom:6px}
+#file b{color:#ff5da2}
+#code{color:#e8e8e8;font-family:monospace;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.c{color:#7f848e;font-style:italic}.k{color:#c678dd}.f{color:#61afef}
+#cursor{display:inline-block;width:8px;height:14px;background:#ff2e88;animation:blink .7s infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+#hint{position:absolute;top:8px;right:10px;color:#fff;font-size:11px;background:rgba(255,46,136,.6);padding:4px 8px;border-radius:10px;z-index:10}
+#status{position:absolute;bottom:8px;left:10px;color:#ffe93d;font-size:12px;font-weight:bold;z-index:10}
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="hint">🌷 Tap to BLOOM!</div>
+  <div id="status">🌱 Typing code...</div>
+  <canvas id="c"></canvas>
+</div>
+<div id="bottom">
+  <div id="file">📄 <b>code.py</b> - Python 3.12</div>
+  <div id="code"></div><span id="cursor"></span>
+</div>
+<script>
+let cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=0,H=0,t=0,open=0,bloomTarget=0,rot=0,haloRot=0,closingTimer=null;
+let codeEl=document.getElementById('code'),status=document.getElementById('status');
+function resize(){W=cv.width=cv.parentElement.clientWidth;H=cv.height=cv.parentElement.clientHeight;}
+window.addEventListener('resize',resize);resize();
+let lines=[
+  {t:"# code.py",c:"c"},
+  {t:"from love import Tulip",c:"k"},
+  {t:"",c:""},
+  {t:"tulip = Tulip()",c:""},
+  {t:"tulip.center = 'Her eyes'",c:""},
+  {t:"tulip.petals = ['Love you'] * 5",c:""},
+  {t:"tulip.halo = 'You are my angel'",c:""},
+  {t:"tulip.orbit = 'Neutralize (every man in sight)'",c:""},
+  {t:"tulip.lyric = 'Come from way above'",c:""},
+  {t:"",c:""},
+  {t:"tulip.bloom()",c:"f"},
+  {t:"tulip.rotate()",c:"f"},
+  {t:"tulip.glow()",c:"f"},
+];
+let li=0,ci=0,bloomFired=false;
+function typeCode(){
+  if(li>=lines.length){
+    li=0;ci=0;bloomFired=false;bloomTarget=0;
+    codeEl.innerHTML='';
+    setTimeout(typeCode,3500);
+    return;
+  }
+  let line=lines[li];
+  if(ci<=line.t.length){
+    let shown=lines.slice(0,li).map(l=>'<span class="'+l.c+'">'+l.t+'</span>').join('\n');
+    let cur='<span class="'+line.c+'">'+line.t.slice(0,ci)+'</span>';
+    codeEl.innerHTML=shown+(li>0?'\n':'')+cur;
+    ci++;
+    if(line.t.indexOf('bloom()')!==-1 && ci>=line.t.length && !bloomFired){
+      bloomFired=true;bloomTarget=1;status.textContent='🌸 tulip.bloom() -> BLOOMING!';
+      if(closingTimer) clearTimeout(closingTimer);
+      closingTimer=setTimeout(()=>{bloomTarget=0;status.textContent='🥀 Closing...';},3000);
+    }
+    if(line.t.indexOf('rotate()')!==-1 && ci>=line.t.length){status.textContent='✨ Rotating...';}
+    setTimeout(typeCode,28);
+  } else {li++;ci=0;setTimeout(typeCode,350);}
+}
+typeCode();
+function draw(){
+  t++;rot+=0.003;haloRot+=0.005;
+  open+=(bloomTarget-open)*0.02;
+  if(W===0) return;
+  let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05010f');g.addColorStop(1,'#1a0005');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){let x=(i*97)%W,y=(i*53)%H;ctx.fillStyle='rgba(255,255,255,'+(0.3+Math.abs(Math.sin(t*0.02+i))*0.5)+')';ctx.fillRect(x,y,1.5,1.5);}
+  let cx=W/2, cy=H*0.52, S=Math.min(W,H)/320;
+  ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font='italic 13px Arial';ctx.fillText('Come from way above',cx,22);
+  ctx.strokeStyle='#00e676';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy+30*S);ctx.lineTo(cx,cy+150*S);ctx.stroke();
+  ctx.fillStyle='#00c25a';ctx.beginPath();ctx.ellipse(cx-35*S,cy+110*S,35*S,10*S,-0.5,0,7);ctx.fill();
+  ctx.save();ctx.translate(cx,cy-20*S);ctx.rotate(haloRot);
+  for(let i=0;i<18;i++){let a=i/18*Math.PI*2;ctx.fillStyle='#ffe93d';ctx.font='bold 9px Arial';ctx.fillText('angel',Math.cos(a)*95*S,Math.sin(a)*95*S);}
+  ctx.restore();
+  ctx.fillStyle='rgba(255,233,61,0.6)';ctx.font='11px Arial';ctx.fillText('You are my angel (are my angel)',cx,cy-115*S);
+  ctx.save();ctx.translate(cx,cy-10*S);ctx.rotate(-haloRot*0.8);
+  for(let i=0;i<22;i++){let a=i/22*Math.PI*2;ctx.fillStyle='#00e5ff';ctx.font='8px Arial';ctx.fillText('•',Math.cos(a)*125*S,Math.sin(a)*125*S);}
+  ctx.restore();
+  ctx.fillStyle='rgba(0,229,255,0.8)';ctx.font='10px Arial';ctx.fillText('Neutralize (every man in sight)',cx,cy+175*S);
+  ctx.save();ctx.translate(cx,cy-10*S);ctx.rotate(Math.sin(rot)*0.08);
+  let petalMove=[-70,-35,0,35,70];
+  for(let pi=0;pi<5;pi++){
+    let mv=petalMove[pi]*open;
+    for(let j=0;j<9;j++){
+      let yy=-70*S+j*14*S;
+      let xx=mv+Math.sin(j*0.5+pi)*8*S*(1-open*0.3);
+      let cols=['#ff1744','#ff2e88','#ff5da2','#ff6b6b','#ff9e00'];
+      ctx.fillStyle=cols[pi];ctx.shadowColor=cols[pi];ctx.shadowBlur=10;
+      ctx.font='bold '+(11+open*2)+'px Arial';
+      ctx.fillText('Love you',xx,yy);
+      ctx.shadowBlur=0;
+    }
+    ctx.strokeStyle='rgba(255,46,136,'+(0.3+open*0.5)+')';
+    ctx.beginPath();ctx.ellipse(mv,-20*S,28*S,70*S,0,0,7);ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle='#fff';ctx.shadowColor='#ff2e88';ctx.shadowBlur=25;ctx.font='bold 18px Arial';ctx.fillText('Her eyes',cx,cy-10*S);ctx.shadowBlur=0;
+  ctx.fillStyle='#ffe93d';ctx.font='11px Arial';ctx.fillText('Love you',cx,cy+12*S);
+  if(open>0.6 && Math.random()<0.2){ctx.fillStyle='#ff5da2';ctx.beginPath();ctx.arc(cx+(Math.random()-0.5)*150,cy+Math.random()*80,2,0,7);ctx.fill();}
+  requestAnimationFrame(draw);
+}
+draw();
+cv.parentElement.addEventListener('click',()=>{bloomTarget=bloomTarget?0:1;});
+</script>
+</body>
+</html>
