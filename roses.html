@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glowing Roses</title>
+<style>
+html,body{margin:0;height:100%;background:#000}
+canvas{width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+const W=540, H=960, TAU=Math.PI*2, R=Math.random;
+const ROSES=[[200,250,135],[375,430,120],[175,565,105]];
+const c=document.getElementById('c'), g=c.getContext('2d');
+const art=document.createElement('canvas'); art.width=W; art.height=H;
+const a2=art.getContext('2d');
+const small=document.createElement('canvas');
+small.width=45; small.height=80;
+const s2=small.getContext('2d');
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const rgb=(c,a=1)=>`rgba(${c},${a})`;
+
+function path(pts,close){
+  a2.beginPath();
+  pts.forEach((p,i)=>i?a2.lineTo(...p):a2.moveTo(...p));
+  if(close) a2.closePath();
+}
+function line(pts,col,w){
+  path(pts); a2.strokeStyle=col; a2.lineWidth=w; a2.stroke();
+}
+function bezier(a,b,c){
+  return Array.from({length:41},(_,i)=>{
+    const t=i/40, u=1-t;
+    return [0,1].map(k=>u*u*a[k]+2*u*t*b[k]+t*t*c[k]);
+  });
+}
+function petal(cx,cy,ang,r,width,phase){
+  const pts=[[cx,cy]];
+  for(let i=0;i<25;i++){
+    const t=i/12-1, a=ang+t*width;
+    const d=r*(1-0.3*t**4)*(1+0.045*Math.sin(9*t+phase));
+    pts.push([cx+Math.cos(a)*d, cy+Math.sin(a)*d*0.82]);
+  }
+  return pts;
+}
+function drawPetal(cx,cy,pts,depth){
+  const rim=mix([225,95,155],[255,195,175],depth);
+  const deep=mix([45,0,30],[135,25,60],depth);
+  for(let k=0;k<9;k++){
+    const f=1-k*0.09;
+    path(pts.map(([x,y])=>[cx+(x-cx)*f, cy+(y-cy)*f]),true);
+    a2.fillStyle=rgb(mix(mix(rim,deep,0.45),deep,k/8), k?0.47:0.8);
+    a2.fill();
+  }
+  for(let i=4;i<pts.length-3;i+=4)
+    line([[cx,cy],pts[i]],rgb(rim,0.28),1);
+  line(pts.slice(1),rgb(rim,0.92),2);
+}
+function stems(){
+  for(const [x,y,r] of ROSES){
+    const s=bezier([270,930],[280,700],[x,y+r*0.4]);
+    line(s,'#3c6946',7); line(s,'#be5a78',2);
+  }
+  for(const [y,side] of [[790,-1],[730,1],[850,1]]){
+    const p=[272,y], tip=[272+side*125,y-75];
+    const leaf=bezier(p,[272+side*40,y-90],tip)
+      .concat(bezier(tip,[272+side*90,y],p));
+    path(leaf,true); a2.fillStyle='#1c4634'; a2.fill();
+    a2.strokeStyle='#82b48c'; a2.lineWidth=1; a2.stroke();
+    line([p,tip],'#96be96',1);
+  }
+}
+function tendrils(cx,cy,r){
+  for(let n=0;n<9;n++){
+    let a=R()*TAU;
+    const turn=R()<0.5?-1:1;
+    let x=cx+Math.cos(a)*r*0.85, y=cy+Math.sin(a)*r*0.7;
+    const pts=[];
+    for(let i=0;i<60;i++){
+      pts.push([x,y]);
+      a+=turn*(0.01+(i/60)**3*0.33);
+      x+=Math.cos(a)*r*0.014;
+      y+=Math.sin(a)*r*0.014;
+    }
+    line(pts,'#d76ea0',2); line(pts,'#ffd7e6',0.7);
+  }
+}
+let steps=[];
+function restart(){
+  a2.fillStyle='#060006'; a2.fillRect(0,0,W,H);
+  stems(); steps=[];
+  for(const [cx,cy,r] of ROSES){
+    steps.push(()=>tendrils(cx,cy,r));
+    for(let layer=0;layer<7;layer++){
+      const depth=layer/6, count=layer<3?7:5;
+      const spin=R()*TAU, rad=r*(1-depth*0.8);
+      for(let i=0;i<count;i++){
+        const pts=petal(cx,cy-depth*r*0.12,spin+i*TAU/count,
+          rad,TAU/count*0.75,R()*TAU);
+        steps.push(()=>drawPetal(cx,cy,pts,depth));
+      }
+    }
+  }
+}
+const dust=Array.from({length:90},()=>[R()*W,R()*H,R()*TAU]);
+c.onpointerdown=restart;
+restart();
+let last=0;
+function loop(ms){
+  requestAnimationFrame(loop);
+  if(ms-last<33) return;
+  last=ms;
+  const t=ms/1000;
+  if(steps.length) steps.shift()();
+  g.globalCompositeOperation='source-over';
+  g.globalAlpha=1; g.drawImage(art,0,0);
+  s2.drawImage(art,0,0,45,80);
+  g.globalCompositeOperation='lighter';
+  g.globalAlpha=0.4+0.12*Math.sin(t*2);
+  g.drawImage(small,0,0,W,H);
+  g.globalAlpha=1;
+  for(const [x,y,p] of dust){
+    const b=0.5+0.5*Math.sin(t*3+p);
+    g.fillStyle=`rgba(255,150,200,${b})`;
+    g.fillRect(x,((y-t*12)%H+H)%H,2,2);
+  }
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
